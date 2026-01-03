@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nd-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nd-api
+  template:
+    metadata:
+      labels:
+        app: nd-api
+    spec:
+      containers:
+      - name: nd-api
+        image: nd-api:latest
+        imagePullPolicy: Never  # Belangrijk voor Minikube lokaal!
+        ports:
+        - containerPort: 8000
+        livenessProbe:
+          httpGet:
+            path: /id
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        env:
+        - name: DB_HOST
+          value: "nd-postgres-svc" # Verwijst naar de DB service naam
+        - name: DB_NAME
+          value: "milestonedb"
+        - name: DB_USER
+          value: "nils"
+        - name: DB_PASSWORD
+          value: "password"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nd-api-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: nd-api
+  ports:
+    - port: 8000
+      targetPort: 8000

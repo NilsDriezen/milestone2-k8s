@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nd-ingress
+  annotations:
+    # Herschrijft de URL op basis van de capture groups (.*) hieronder
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  rules:
+  - http:
+      paths:
+      # Regel 1: Alles wat begint met /api/ gaat naar de backend
+      - path: /api/(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: nd-api-svc
+            port:
+              number: 8000
+      # Regel 2: Al het overige (/(.*)) gaat naar de frontend
+      - path: /(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: nd-frontend-svc
+            port:
+              number: 80

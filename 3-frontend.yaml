@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nd-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nd-frontend
+  template:
+    metadata:
+      labels:
+        app: nd-frontend
+    spec:
+      containers:
+      - name: nd-frontend
+        image: nd-frontend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nd-frontend-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: nd-frontend
+  ports:
+    - port: 80
+      targetPort: 80

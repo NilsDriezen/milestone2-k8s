@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nd-db-init
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS names (id SERIAL PRIMARY KEY, name VARCHAR(50));
+    INSERT INTO names (name) VALUES ('Nils Driezen');
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nd-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nd-postgres
+  template:
+    metadata:
+      labels:
+        app: nd-postgres
+    spec:
+      containers:
+      - name: nd-postgres
+        image: postgres:13
+        env:
+        - name: POSTGRES_USER
+          value: "nils"
+        - name: POSTGRES_PASSWORD
+          value: "password"
+        - name: POSTGRES_DB
+          value: "milestonedb"
+        volumeMounts:
+        - name: init-script
+          mountPath: /docker-entrypoint-initdb.d
+      volumes:
+      - name: init-script
+        configMap:
+          name: nd-db-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nd-postgres-svc
+spec:
+  selector:
+    app: nd-postgres
+  ports:
+    - port: 5432
